@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grivolt - Profile</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+
+<style>
+  .profile-card {
+    max-width: 500px;
+    margin: 20px auto;
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .profile-card img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #3b7d3b;
+    margin-bottom: 15px;
+  }
+  #notLoggedIn {
+    text-align: center;
+    padding: 30px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="index.html">
+      <img src="GVlogo.png" class="logo-img" alt="Grivolt Logo">
+      <span class="brand">Grivolt</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="nav-links ms-auto">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="booking.html">Book</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="signup.html">Sign Up</a></li>
+
+        <!-- PROFILE ICON -->
+        <li>
+          <a href="profile.html" class="profile-icon">
+            <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
+              style="width: 32px; height: 32px; border-radius: 50%;">
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- If NOT logged in -->
+<div id="notLoggedIn" style="display:none;">
+  <h3>You are not logged in</h3>
+  <p>Please login or create an account to view your profile.</p>
+  <a href="login.html" class="btn btn-success m-2">Login</a>
+  <a href="signup.html" class="btn btn-outline-success m-2">Sign Up</a>
+</div>
+
+<!-- Profile Section -->
+<div id="profileSection" style="display:none;">
+  <div class="profile-card">
+
+    <img id="profilePhoto" src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Profile Photo">
+
+    <h3 id="userName" class="mt-2" style="color:#3b7d3b;">User Name</h3>
+    <p id="userEmail" style="color:#555;">user@example.com</p>
+
+    <hr>
+
+    <!-- Edit Name -->
+    <div class="mb-3 text-start">
+      <label class="form-label fw-semibold">Full Name</label>
+      <input type="text" id="editName" class="form-control" placeholder="Enter new name">
+    </div>
+
+    <!-- Upload Photo -->
+    <div class="mb-3 text-start">
+      <label class="form-label fw-semibold">Change Profile Photo</label>
+      <input type="file" id="photoInput" class="form-control">
+      <button id="uploadPhotoBtn" class="btn btn-outline-success mt-2 w-100">Upload New Photo</button>
+    </div>
+    <hr>
+
+<h4 class="mt-4 mb-3" style="color:#3b7d3b;">Your Bookings</h4>
+
+<div id="userBookings">
+  <p></p>
+</div>
+
+
+    <button id="saveChangesBtn" class="btn btn-success w-100 mt-2">Save Changes</button>
+    <button id="logoutBtn" class="btn btn-danger w-100 mt-3">Logout</button>
+  </div>
+</div>
+
+<script type="module" src="JAVASCRIPT/firebase-init.js"></script>
+<script type="module" src="JAVASCRIPT/profile.js"></script>
+<script type="module" src="JAVASCRIPT/navbar-auth.js"></script>
+
+</body>
+</html>

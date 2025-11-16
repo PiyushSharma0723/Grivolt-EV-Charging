@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Booking - Grivolt</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+
+</head>
+<body>
+
+<div class="container mt-5" style="max-width:500px;">
+  <h2 class="text-center mb-4" style="color:#3b7d3b;">Edit Booking</h2>
+
+  <form id="editBookingForm" class="card p-4 shadow">
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Station</label>
+      <select class="form-select" id="stationName"></select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Vehicle Type</label>
+      <select class="form-select" id="vehicleType">
+        <option value="Car">Car</option>
+        <option value="Bike">Bike</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Date</label>
+      <input type="date" class="form-control" id="bookingDate">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Time</label>
+      <input type="time" class="form-control" id="timeSlot">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Payment Method</label>
+      <select class="form-select" id="paymentMethod">
+        <option value="Online">Online</option>
+        <option value="Cash">Cash</option>
+      </select>
+    </div>
+
+    <button class="btn btn-success w-100 fw-bold mt-2">Update Booking</button>
+  </form>
+</div>
+
+<script type="module" src="JAVASCRIPT/firebase-init.js"></script>
+<script type="module" src="JAVASCRIPT/edit-booking.js"></script>
+
+</body>
+</html>
