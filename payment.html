@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grivolt - Payment</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="CSS/style.css">
+
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #111;
+    --nav-bg: #f8f9fa;
+  }
+  [data-theme="dark"] {
+    --bg: #0b0e11;
+    --text: #e8eaed;
+    --nav-bg: #111418;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    transition: .25s;
+  }
+  nav.navbar {
+    background: var(--nav-bg) !important;
+  }
+  .active { font-weight: 600; border-bottom: 2px solid #2ecc71; }
+  .payment-container {
+    max-width: 560px;
+    margin: 30px auto;
+    background: var(--bg);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  }
+  .method-btn {
+    border: 2px solid #e3e3e3;
+    border-radius: 12px;
+    padding: 12px;
+    transition: 0.3s;
+    cursor: pointer;
+    background: var(--bg);
+  }
+  .method-btn.active {
+    border-color: #2ecc71;
+    background: rgba(46,204,113,0.05);
+  }
+  .method-btn img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+  }
+  #payBtn { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="index.html">
+      <img src="GVlogo.png" class="logo-img">
+      <span class="brand">Grivolt</span>
+    </a>
+
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="nav-links ms-auto">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="route-finder.html">Route Finder</a></li>
+        <li><a href="booking.html">Book</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="signup.html">Sign Up</a></li>
+
+        <li>
+          <button id="themeToggleBtn" class="btn btn-sm px-3 fw-semibold" style="border-radius:20px;">
+            🌓 Theme
+          </button>
+        </li>
+
+        <li>
+          <a href="profile.html" class="profile-icon ms-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" style="width:32px;height:32px;border-radius:50%;">
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="payment-container">
+  <h2 class="text-center fw-bold mb-3" style="color:#2ecc71;">Complete Your Payment</h2>
+  <p class="text-center">Secure your EV charging slot</p>
+  <hr>
+
+  <h5 class="fw-semibold">Amount to Pay</h5>
+  <p id="amountBox" class="fs-3 fw-bold text-success">₹0</p>
+
+  <h5 class="fw-semibold mt-4">Select Payment Method</h5>
+  
+  <div class="row g-3 mt-2">
+    <div class="col-6">
+      <div class="method-btn" data-method="gpay">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Google_Pay_Logo.svg">
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="method-btn" data-method="phonepe">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/PhonePe_Logo.svg">
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="method-btn" data-method="paytm">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/25/Paytm_logo.png">
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="method-btn" data-method="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/3286/3286192.png">
+      </div>
+    </div>
+
+    <div class="col-12 mt-3">
+      <div class="method-btn text-center py-3 fw-semibold" data-method="cash">
+        💵 Cash On-Site Payment
+      </div>
+    </div>
+  </div>
+
+  <button id="payBtn" class="btn btn-success w-100 fw-bold mt-4 py-2">
+    Pay Now
+  </button>
+
+  <div class="text-center mt-3">
+    <a href="dashboard.html" class="text-secondary fw-semibold">Skip & Pay Later</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="JAVASCRIPT/payment.js"></script>
+
+<!-- Theme + Active Nav -->
+<script>
+  const THEME_KEY="grivolt_theme";
+  const t=localStorage.getItem(THEME_KEY)||"light";
+  document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("themeToggleBtn")?.addEventListener("click",()=>{const c=document.documentElement.getAttribute("data-theme");const n=c==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",n);localStorage.setItem(THEME_KEY,n);});
+  document.querySelectorAll(".nav-links a").forEach(a=>{if(a.href===window.location.href)a.classList.add("active");});
+</script>
+
+</body>
+</html>

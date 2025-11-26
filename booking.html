@@ -10,39 +10,132 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 
 <style>
-  #map { height: 400px; width: 100%; border-radius: 12px; margin-bottom: 20px; }
+  #map {
+    height: 400px;
+    width: 100%;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+
+  .station-info-box {
+    border-radius: 12px;
+    border: 1px solid rgba(16,185,129,0.3);
+    background: rgba(16,185,129,0.06);
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .station-info-box .title {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .badge-soft {
+    display:inline-flex;
+    padding:2px 6px;
+    border-radius:999px;
+    font-size:11px;
+    background:rgba(148,163,184,0.15);
+    color:#6b7280;
+  }
+
+  /* Dark theme variables */
+  :root {
+    --bg: #ffffff;
+    --text: #111111;
+    --nav-bg: #f8f9fa;
+  }
+  [data-theme="dark"] {
+    --bg: #0b0e11;
+    --text: #e8eaed;
+    --nav-bg: #111418;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    transition: .25s;
+  }
+  nav.navbar {
+    background: var(--nav-bg) !important;
+    transition: .25s;
+  }
+  .active {
+    font-weight: 600;
+    border-bottom: 2px solid #2ecc71;
+  }
+  .card {
+    background: var(--bg) !important;
+    color: var(--text) !important;
+  }
+
+  /* Online payment tiles (Option D style) */
+  .online-methods-wrapper {
+    margin-top: 10px;
+  }
+  .online-tile {
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    background: var(--bg);
+  }
+  .online-tile img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+  }
+  .online-tile .label {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .online-tile .sub {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .online-tile.selected {
+    border-color: #22c55e;
+    background: rgba(34,197,94,0.06);
+    box-shadow: 0 0 0 1px rgba(34,197,94,0.3);
+  }
 </style>
 
 </head>
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm">
   <div class="container">
     <a class="navbar-brand d-flex align-items-center" href="index.html">
       <img src="GVlogo.png" class="logo-img" alt="Grivolt Logo">
       <span class="brand">Grivolt</span>
     </a>
+
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="nav-links ms-auto">
-
         <li><a href="index.html">Home</a></li>
-        <li><a href="booking.html" class="active">Book</a></li>
+        <li><a href="route-finder.html">Route Finder</a></li>
+        <li><a href="booking.html">Book</a></li>
         <li><a href="dashboard.html">Dashboard</a></li>
-        <li><a href="login.html">Login</a></li>
-        <li><a href="signup.html">Sign Up</a></li>
+        <li><a href="maintenance.html">Maintenance</a></li>
 
         <li>
-          <a href="profile.html" class="profile-icon">
+          <button id="themeToggleBtn" class="btn btn-sm px-3 fw-semibold" style="border-radius:20px;">
+            🌓 Theme
+          </button>
+        </li>
+
+        <li>
+          <a href="profile.html" class="profile-icon ms-2">
             <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
                  style="width:32px;height:32px;border-radius:50%;">
           </a>
         </li>
-
       </ul>
     </div>
   </div>
@@ -62,7 +155,27 @@
 <!-- Booking Form -->
 <div class="login-container d-flex justify-content-center align-items-center mb-5">
   <form id="bookingForm" class="card shadow p-4 rounded" style="max-width: 500px; width: 100%;">
-    <h3 class="text-center mb-4" style="color: #3b7d3b;">Reserve Slot</h3>
+    <h3 class="text-center mb-3" style="color: #3b7d3b;">Reserve Slot</h3>
+
+    <!-- Selected station from Route Finder -->
+    <div id="selectedStationBox" class="station-info-box mb-3 d-none">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="title" id="stName"></div>
+          <div class="text-muted small" id="stCityLoc"></div>
+        </div>
+        <span class="badge-soft">From Route Finder</span>
+      </div>
+      <div class="small mt-1" id="stLocation"></div>
+      <div class="small mt-1">
+        <span id="stConnectors"></span> |
+        <span id="stPower"></span> |
+        <span id="stPrice"></span>
+      </div>
+      <div class="small text-muted mt-1">
+        Station ID: <span id="stId"></span>
+      </div>
+    </div>
 
     <!-- Station -->
     <div class="mb-3">
@@ -74,15 +187,20 @@
         <option value="Bangalore MG Road">Bangalore MG Road</option>
         <option value="Chennai Marina">Chennai Marina</option>
       </select>
+      <div class="form-text">
+        If you came from Route Finder, the matched station is auto-selected above.
+      </div>
     </div>
 
-    <!-- Vehicle -->
+    <!-- Vehicle Type -->
     <div class="mb-3">
       <label class="form-label fw-semibold">Vehicle Type</label>
       <select class="form-select" id="vehicleType" required>
         <option disabled selected>Select Vehicle</option>
         <option value="Car">Car</option>
         <option value="Bike">Bike</option>
+        <option value="SUV">SUV</option>
+        <option value="3-wheeler">3-Wheeler</option>
       </select>
     </div>
 
@@ -104,11 +222,55 @@
       <select class="form-select" id="paymentMethod" required>
         <option disabled selected>Select Payment Method</option>
         <option value="Online">Online Payment</option>
-        <option value="Cash">Cash On Site</option>
+        <option value="Cash">Cash On-Site</option>
       </select>
     </div>
 
-    <button type="submit" class="btn btn-outline-success w-100 fw-bold">Book Slot</button>
+    <!-- Online Payment Options (Option D tiles) -->
+    <div id="onlineMethodsWrapper" class="online-methods-wrapper d-none">
+      <label class="form-label fw-semibold">Choose Online Payment Method</label>
+
+      <div class="online-tile mb-2" data-method="gpay">
+        <img src="googlepay-icon.png" alt="Google Pay">
+        <div>
+          <div class="label">Google Pay</div>
+          <div class="sub">UPI Payment</div>
+        </div>
+      </div>
+
+      <div class="online-tile mb-2" data-method="phonepe">
+        <img src="phonepe-icon.png" alt="PhonePe">
+        <div>
+          <div class="label">PhonePe</div>
+          <div class="sub">UPI Payment</div>
+        </div>
+      </div>
+
+      <div class="online-tile mb-2" data-method="paytm">
+        <img src="paytm-icon.png" alt="Paytm">
+        <div>
+          <div class="label">Paytm</div>
+          <div class="sub">Wallet / UPI</div>
+        </div>
+      </div>
+
+      <div class="online-tile mb-1" data-method="card">
+        <img src="card-payment-icon.png" alt="Card">
+        <div>
+          <div class="label">Credit / Debit Card</div>
+          <div class="sub">Visa, MasterCard, RuPay</div>
+        </div>
+      </div>
+
+      <!-- hidden field to store selected online method if needed -->
+      <input type="hidden" id="onlineMethod" name="onlineMethod">
+    </div>
+
+    <button type="submit" class="btn btn-outline-success w-100 fw-bold mt-3">Book Slot</button>
+
+    <div id="bookingSuccess" class="alert alert-success mt-3 d-none">
+      Booking saved! You can view it later in your Dashboard.
+    </div>
   </form>
 </div>
 
@@ -121,21 +283,144 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
+<!-- Map -->
 <script>
-// Map
-const map = L.map('map').setView([20.5937, 78.9629], 5);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+  const map = L.map('map').setView([20.5937, 78.9629], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
 
-const stations = [
-  { name: "Delhi Central", coords: [28.6139, 77.2090] },
-  { name: "Mumbai Bandra", coords: [19.0600, 72.8300] },
-  { name: "Bangalore MG Road", coords: [12.9716, 77.5946] },
-  { name: "Chennai Marina", coords: [13.0827, 80.2707] }
-];
+  const stations = [
+    { name: "Delhi Central", coords: [28.6139, 77.2090] },
+    { name: "Mumbai Bandra", coords: [19.0600, 72.8300] },
+    { name: "Bangalore MG Road", coords: [12.9716, 77.5946] },
+    { name: "Chennai Marina", coords: [13.0827, 80.2707] }
+  ];
+  stations.forEach(st => { L.marker(st.coords).addTo(map).bindPopup(`<b>${st.name}</b>`); });
+</script>
 
-stations.forEach(st => {
-  L.marker(st.coords).addTo(map).bindPopup(`<b>${st.name}</b>`);
-});
+<!-- Route Finder auto-fill + Booking localStorage -->
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const stationFromRoute = {
+    id: params.get("stationId"), name: params.get("name"), city: params.get("city"),
+    location: params.get("location"), connectors: params.get("connectors"),
+    power: params.get("power"), price: params.get("price")
+  };
+
+  const box = document.getElementById("selectedStationBox");
+  const stNameEl = document.getElementById("stName");
+  const stCityLocEl = document.getElementById("stCityLoc");
+  const stLocEl = document.getElementById("stLocation");
+  const stConnEl = document.getElementById("stConnectors");
+  const stPowerEl = document.getElementById("stPower");
+  const stPriceEl = document.getElementById("stPrice");
+  const stIdEl = document.getElementById("stId");
+  const stationSelect = document.getElementById("stationName");
+
+  function initStationFromRoute(){
+    if(!stationFromRoute.name) return;
+    box.classList.remove("d-none");
+    stNameEl.textContent = stationFromRoute.name;
+    stCityLocEl.textContent = (stationFromRoute.city || "") + " • " + (stationFromRoute.location || "");
+    stLocEl.textContent = stationFromRoute.location || "";
+    stConnEl.textContent = "Connectors: " + (stationFromRoute.connectors || "-");
+    stPowerEl.textContent = stationFromRoute.power ? (stationFromRoute.power + " kW") : "-";
+    stPriceEl.textContent = stationFromRoute.price ? ("₹" + stationFromRoute.price + "/kWh") : "-";
+    stIdEl.textContent = stationFromRoute.id || "-";
+
+    const opt = document.createElement("option");
+    opt.value = stationFromRoute.name;
+    opt.textContent = stationFromRoute.name + (stationFromRoute.city ? " (" + stationFromRoute.city + ")" : "");
+    opt.selected = true;
+    stationSelect.insertBefore(opt, stationSelect.firstChild);
+  }
+
+  const BOOKINGS_KEY = "grivolt_bookings_v1";
+
+  function loadBookings(){ const raw = localStorage.getItem(BOOKINGS_KEY); return raw ? JSON.parse(raw) : []; }
+  function saveBookings(x){ localStorage.setItem(BOOKINGS_KEY, JSON.stringify(x)); }
+
+  document.getElementById("bookingForm")?.addEventListener("submit", () => {
+    const stationName = document.getElementById("stationName").value;
+    const vehicleType = document.getElementById("vehicleType").value;
+    const date = document.getElementById("bookingDate").value;
+    const time = document.getElementById("timeSlot").value;
+    const paymentMethod = document.getElementById("paymentMethod").value;
+    const onlineMethod = document.getElementById("onlineMethod").value || null;
+
+    const now = Date.now();
+    const booking = {
+      id: "BK-" + now,
+      createdAt: now,
+      stationName,
+      stationId: stationFromRoute.id || null,
+      city: stationFromRoute.city || "",
+      location: stationFromRoute.location || "",
+      vehicleType,
+      date,
+      time,
+      paymentMethod,
+      onlineMethod,   // extra detail which online method user selected
+      estimatedPricePerKWh: stationFromRoute.price ? Number(stationFromRoute.price) : null,
+      estimatedEnergyKWh: stationFromRoute.price ? 20 : null,
+      estimatedCost: stationFromRoute.price ? (20 * Number(stationFromRoute.price)) : null,
+      status: "Upcoming"
+    };
+
+    const list = loadBookings();
+    list.push(booking);
+    saveBookings(list);
+
+    document.getElementById("bookingSuccess")?.classList.remove("d-none");
+  });
+
+  // show/hide online methods based on payment choice
+  const paymentSelect = document.getElementById("paymentMethod");
+  const onlineWrapper = document.getElementById("onlineMethodsWrapper");
+  const onlineTiles = document.querySelectorAll(".online-tile");
+  const onlineMethodInput = document.getElementById("onlineMethod");
+
+  if (paymentSelect) {
+    paymentSelect.addEventListener("change", () => {
+      if (paymentSelect.value === "Online") {
+        onlineWrapper.classList.remove("d-none");
+      } else {
+        onlineWrapper.classList.add("d-none");
+        onlineMethodInput.value = "";
+        onlineTiles.forEach(t => t.classList.remove("selected"));
+      }
+    });
+  }
+
+  onlineTiles.forEach(tile => {
+    tile.addEventListener("click", () => {
+      onlineTiles.forEach(t => t.classList.remove("selected"));
+      tile.classList.add("selected");
+      onlineMethodInput.value = tile.dataset.method;
+    });
+  });
+
+  // min date = today
+  document.getElementById("bookingDate").min = new Date().toISOString().split("T")[0];
+
+  initStationFromRoute();
+</script>
+
+<!-- Theme + Auth -->
+<script>
+  const THEME_KEY = "grivolt_theme";
+  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(THEME_KEY, next);
+  });
+
+  document.querySelectorAll(".nav-links a").forEach(a => {
+    if (a.href === window.location.href) a.classList.add("active");
+  });
 </script>
 
 <script type="module" src="JAVASCRIPT/firebase-init.js"></script>

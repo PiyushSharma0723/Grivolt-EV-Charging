@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Success - Grivolt</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+
+<style>
+  body {
+    background: #f6fff8;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding-top: 60px;
+  }
+  .success-box {
+    max-width: 500px;
+    margin: auto;
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+  }
+  .success-icon {
+    font-size: 85px;
+    color: #2ecc71;
+  }
+  .txn {
+    font-size: 15px;
+    color: #444;
+  }
+  .redirect {
+    margin-top: 15px;
+    color: #444;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="success-box">
+  <div class="success-icon">✔</div>
+  <h1 class="fw-bold mt-3" style="color:#2ecc71;">Payment Successful</h1>
+
+  <p class="txn mt-3" id="details"></p>
+
+  <a href="dashboard.html" class="btn btn-success fw-bold mt-4 w-100">Go to Dashboard</a>
+
+  <p class="redirect" id="redirectText">Redirecting in <span id="sec">6</span>s...</p>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const station = params.get("station") || "EV Station";
+  const amount = params.get("amount") || "0";
+  const txn = params.get("txn") || "N/A";
+
+  document.getElementById("details").innerHTML = `
+    <b>Station:</b> ${station} <br>
+    <b>Amount Paid:</b> ₹${amount} <br>
+    <b>Transaction ID:</b> ${txn}
+  `;
+
+  // Auto redirect
+  let t = 6;
+  setInterval(() => {
+    t--;
+    document.getElementById("sec").textContent = t;
+    if (t === 0) window.location.href = "dashboard.html";
+  }, 1000);
+</script>
+
+</body>
+</html>

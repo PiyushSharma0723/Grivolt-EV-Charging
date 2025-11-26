@@ -4,35 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grivolt - Login</title>
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
 <link rel="stylesheet" href="CSS/style.css">
+
+<style>
+  /* Theme Variables */
+  :root {
+    --bg: #ffffff;
+    --text: #111;
+    --nav-bg: #f8f9fa;
+  }
+  [data-theme="dark"] {
+    --bg: #0b0e11;
+    --text: #e8eaed;
+    --nav-bg: #111418;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    transition: .25s;
+  }
+  nav.navbar {
+    background: var(--nav-bg) !important;
+    transition: 0.25s;
+  }
+  .active {
+    font-weight: 600;
+    border-bottom: 2px solid #2ecc71;
+  }
+  .card {
+    background: var(--bg) !important;
+    color: var(--text) !important;
+  }
+</style>
 </head>
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm">
   <div class="container">
     <a class="navbar-brand d-flex align-items-center" href="index.html">
       <img src="GVlogo.png" class="logo-img" alt="Grivolt Logo">
       <span class="brand">Grivolt</span>
     </a>
+
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
+
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="nav-links ms-auto">
-        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="route-finder.html">Route Finder</a></li>
         <li><a href="booking.html">Book</a></li>
         <li><a href="dashboard.html">Dashboard</a></li>
+
         <li><a href="login.html">Login</a></li>
         <li><a href="signup.html">Sign Up</a></li>
-        <li>
-  <a href="profile.html" class="profile-icon">
-    <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
-         style="width: 32px; height: 32px; border-radius: 50%;">
-  </a>
-</li>
 
+        <li>
+          <button id="themeToggleBtn" class="btn btn-sm px-3 fw-semibold" style="border-radius:20px;">
+            🌓 Theme
+          </button>
+        </li>
+
+        <li>
+          <a href="profile.html" class="profile-icon ms-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
+                 style="width: 32px; height: 32px; border-radius: 50%;">
+          </a>
+        </li>
       </ul>
     </div>
   </div>
@@ -62,9 +104,10 @@
     </div>
 
     <button type="submit" class="btn btn-outline-success w-100 fw-bold">Login</button>
-    
+
     <p class="text-center mt-3">
-      Don't have an account? <a href="signup.html" class="text-success fw-semibold">Sign Up</a>
+      Don't have an account?
+      <a href="signup.html" class="text-success fw-semibold">Sign Up</a>
     </p>
   </form>
 </div>
@@ -76,7 +119,6 @@
 import { loginUser } from "./JAVASCRIPT/auth.js";
 
 const form = document.getElementById("loginForm");
-
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -100,17 +142,38 @@ form.addEventListener("submit", async (e) => {
 
   if (!valid) return;
 
-  // REAL Firebase Login
   const result = await loginUser(email, password);
 
   if (result.success) {
     alert("Login Successful!");
-    window.location.href = "dashboard.html"; // redirect after login
+    window.location.href = "dashboard.html";
   } else {
     alert("Login Failed: " + result.error);
   }
 });
 </script>
+
+<!--  Theme + Active Nav -->
+<script>
+  // Restore theme
+  const THEME_KEY = "grivolt_theme";
+  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  // Toggle theme
+  document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(THEME_KEY, next);
+  });
+
+  // Highlight active navigation page
+  document.querySelectorAll(".nav-links a").forEach(link => {
+    if (link.href === window.location.href) link.classList.add("active");
+  });
+</script>
+
 <script type="module" src="JAVASCRIPT/navbar-auth.js"></script>
 
 </body>

@@ -2,35 +2,33 @@
 
 import { auth, db } from "./firebase-init.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
 import {
   collection,
   query,
   where,
-  getDocs
+  getDocs,
+  updateDoc,
+  doc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const totalBookingsEl = document.getElementById("totalBookings");
 const upcomingBookingEl = document.getElementById("upcomingBooking");
 const pastBookingsEl = document.getElementById("pastBookings");
 
-// Wait for user to login
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    upcomingBookingEl.innerHTML = `<p class="text-danger">Login to see your dashboard.</p>`;
+    upcomingBookingEl.innerHTML = `<p class="text-danger">Login to access the dashboard.</p>`;
     pastBookingsEl.innerHTML = "";
     totalBookingsEl.innerText = "0";
     return;
   }
 
-  // Query all bookings of this user
   const q = query(collection(db, "bookings"), where("userId", "==", user.uid));
   const querySnapshot = await getDocs(q);
 
   const bookings = [];
-  querySnapshot.forEach((doc) => bookings.push(doc.data()));
+  querySnapshot.forEach((d) => bookings.push({ id: d.id, ...d.data() }));
 
-  // Total Bookings
   totalBookingsEl.innerText = bookings.length;
 
   if (bookings.length === 0) {
@@ -39,43 +37,52 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
-  // Sort by date + time
-  bookings.sort((a, b) => {
-    const dateTimeA = new Date(`${a.bookingDate} ${a.timeSlot}`);
-    const dateTimeB = new Date(`${b.bookingDate} ${b.timeSlot}`);
-    return dateTimeA - dateTimeB;
-  });
+  // Sort newest upcoming first
+  bookings.sort((a, b) => new Date(`${a.bookingDate} ${a.timeSlot}`) - new Date(`${b.bookingDate} ${b.timeSlot}`));
 
   const now = new Date();
   let upcoming = null;
   const past = [];
 
   bookings.forEach(b => {
-    const dateTime = new Date(`${b.bookingDate} ${b.timeSlot}`);
-
-    if (dateTime >= now && upcoming === null) {
+    const dt = new Date(`${b.bookingDate} ${b.timeSlot}`);
+    if (dt >= now && !upcoming) {
       upcoming = b;
     } else {
       past.push(b);
     }
   });
 
-  // Upcoming Booking
+  // UPCOMING BOOKING
   if (upcoming) {
+    const requiresPayment = !upcoming.paymentStatus || upcoming.paymentStatus !== "Completed";
+
     upcomingBookingEl.innerHTML = `
       <div class="booking-item">
         <h5>${upcoming.stationName}</h5>
         <p><strong>Date:</strong> ${upcoming.bookingDate}</p>
         <p><strong>Time:</strong> ${upcoming.timeSlot}</p>
         <p><strong>Vehicle:</strong> ${upcoming.vehicleType}</p>
-        <span class="badge badge-upcoming">Upcoming</span>
+        <p><strong>Payment:</strong> ${upcoming.paymentStatus || "Pending"}</p>
+
+        ${requiresPayment
+          ? `<button class="btn btn-warning btn-sm" id="payNowBtn">Pay Now</button>`
+          : `<span class="badge badge-completed">Completed</span>`
+        }
       </div>
     `;
+
+    if (requiresPayment) {
+      document.getElementById("payNowBtn").onclick = () => {
+        window.location.href = `payment.html?bookingId=${upcoming.id}&station=${upcoming.stationName}&price=${upcoming.pricePerKwh}`;
+      };
+    }
+
   } else {
     upcomingBookingEl.innerHTML = `<p>No upcoming bookings.</p>`;
   }
 
-  // Past Bookings
+  // PAST BOOKINGS + STATUS HANDLING
   if (past.length === 0) {
     pastBookingsEl.innerHTML = `<p>No past bookings yet.</p>`;
   } else {
@@ -84,14 +91,9 @@ onAuthStateChanged(auth, async (user) => {
         <h5>${b.stationName}</h5>
         <p><strong>Date:</strong> ${b.bookingDate}</p>
         <p><strong>Time:</strong> ${b.timeSlot}</p>
-        <p><strong>Payment:</strong> 
-          <span class="badge ${b.paymentMethod === 'Online' ? 'badge-online' : 'badge-cash'}">
-            ${b.paymentMethod}
-          </span>
-        </p>
-        <span class="badge badge-completed">Completed</span>
+        <p><strong>Payment:</strong> ${b.paymentStatus === "Completed" ? "Paid" : "Pending"}</p>
+        <span class="badge ${b.paymentStatus === "Completed" ? "badge-completed" : "badge-upcoming"}">${b.paymentStatus || "Pending"}</span>
       </div>
     `).join("");
   }
-
 });
