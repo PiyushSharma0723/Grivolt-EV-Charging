@@ -96,8 +96,12 @@
 </nav>
 
 <div class="payment-container">
-  <h2 class="text-center fw-bold mb-3" style="color:#2ecc71;">Complete Your Payment</h2>
-  <p class="text-center">Secure your EV charging slot</p>
+  <h2 class="text-center fw-bold mb-3" style="color:#2ecc71;">Demo Payment</h2>
+  <div class="alert alert-info text-center">
+  This is a portfolio demonstration.
+  No real payments are processed.
+  Do not enter any financial information.
+</div>
   <hr>
 
   <h5 class="fw-semibold">Amount to Pay</h5>
@@ -105,34 +109,26 @@
 
   <h5 class="fw-semibold mt-4">Select Payment Method</h5>
   
-  <div class="row g-3 mt-2">
-    <div class="col-6">
-      <div class="method-btn" data-method="gpay">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Google_Pay_Logo.svg">
-      </div>
-    </div>
-    <div class="col-6">
-      <div class="method-btn" data-method="phonepe">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/PhonePe_Logo.svg">
-      </div>
-    </div>
-    <div class="col-6">
-      <div class="method-btn" data-method="paytm">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/2/25/Paytm_logo.png">
-      </div>
-    </div>
-    <div class="col-6">
-      <div class="method-btn" data-method="card">
-        <img src="https://cdn-icons-png.flaticon.com/512/3286/3286192.png">
-      </div>
-    </div>
-
-    <div class="col-12 mt-3">
-      <div class="method-btn text-center py-3 fw-semibold" data-method="cash">
-        💵 Cash On-Site Payment
-      </div>
+ <div class="row g-3 mt-2">
+  <div class="col-6">
+    <div class="method-btn text-center" data-method="upi">
+      Demo UPI
     </div>
   </div>
+
+  <div class="col-6">
+    <div class="method-btn text-center" data-method="card">
+      Demo Card
+    </div>
+  </div>
+
+  <div class="col-12 mt-3">
+    <div class="method-btn text-center py-3 fw-semibold"
+         data-method="cash">
+      Demo Cash Payment
+    </div>
+  </div>
+</div>
 
   <button id="payBtn" class="btn btn-success w-100 fw-bold mt-4 py-2">
     Pay Now

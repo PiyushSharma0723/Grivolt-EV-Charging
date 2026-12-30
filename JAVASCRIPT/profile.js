@@ -1,5 +1,3 @@
-// JAVASCRIPT/profile.js
-
 import { auth, db, storage } from "./firebase-init.js";
 
 import {
@@ -24,14 +22,11 @@ import {
   getDownloadURL
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
 
-
-// DOM ELEMENTS
 const notLoggedIn = document.getElementById("notLoggedIn");
 const profileSection = document.getElementById("profileSection");
 
 const userName = document.getElementById("userName");
 const userEmail = document.getElementById("userEmail");
-
 const editName = document.getElementById("editName");
 
 const profilePhoto = document.getElementById("profilePhoto");
@@ -43,130 +38,232 @@ const logoutBtn = document.getElementById("logoutBtn");
 
 const userBookingsContainer = document.getElementById("userBookings");
 
-
-// AUTH STATE
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
     notLoggedIn.style.display = "block";
     profileSection.style.display = "none";
+    userBookingsContainer.replaceChildren();
     return;
   }
 
-  // USER LOGGED IN
   notLoggedIn.style.display = "none";
   profileSection.style.display = "block";
 
-  // Load name + email
-  userName.innerText = user.displayName ?? "User";
-  userEmail.innerText = user.email;
-
+  userName.textContent = user.displayName ?? "User";
+  userEmail.textContent = user.email;
   editName.value = user.displayName ?? "";
 
-  // Load photo
-  if (user.photoURL) profilePhoto.src = user.photoURL;
+  if (user.photoURL) {
+    profilePhoto.src = user.photoURL;
+  }
 
-  // Load bookings
-  loadUserBookings(user.uid);
+  await loadUserBookings(user.uid);
 });
 
+function showBookingMessage(message) {
+  const p = document.createElement("p");
+  p.textContent = message;
+  userBookingsContainer.replaceChildren(p);
+}
 
-// LOAD BOOKINGS FUNCTION
+function createDetail(label, value) {
+  const p = document.createElement("p");
+  const strong = document.createElement("strong");
+
+  strong.textContent = label + ":";
+  p.append(strong, " " + (value ?? "N/A"));
+
+  return p;
+}
+
 async function loadUserBookings(uid) {
-  userBookingsContainer.innerHTML = "<p>Loading...</p>";
+  showBookingMessage("Loading...");
 
-  const q = query(collection(db, "bookings"), where("userId", "==", uid));
-  const snap = await getDocs(q);
+  try {
+    const q = query(
+      collection(db, "bookings"),
+      where("userId", "==", uid)
+    );
 
-  if (snap.empty) {
-    userBookingsContainer.innerHTML = `<p>No bookings yet.</p>`;
+    const snap = await getDocs(q);
+
+    if (auth.currentUser?.uid !== uid) return;
+
+    if (snap.empty) {
+      showBookingMessage("No bookings yet.");
+      return;
+    }
+
+    userBookingsContainer.replaceChildren();
+
+    snap.forEach(docSnap => {
+      const b = docSnap.data();
+
+      const card = document.createElement("div");
+      card.className = "booking-item mb-3 p-3 rounded";
+      card.style.border = "1px solid #ddd";
+      card.style.background = "#f9f9f9";
+
+      const title = document.createElement("h5");
+      title.style.color = "#3b7d3b";
+      title.textContent = b.stationName ?? "EV Station";
+
+      const status = String(b.status ?? "unknown");
+
+      const badge = document.createElement("span");
+
+      badge.className = "badge " + (
+        status === "cancelled" ? "bg-danger" :
+        status === "confirmed" ? "bg-warning" :
+        status === "completed" ? "bg-success" :
+        "bg-secondary"
+      );
+
+      badge.textContent = status.toUpperCase();
+
+      const actions = document.createElement("div");
+      actions.className = "mt-3 d-flex";
+
+      const editBtn = document.createElement("a");
+      editBtn.className = "btn btn-sm btn-outline-primary me-2";
+      editBtn.href = "edit-booking.html?id=" +
+        encodeURIComponent(docSnap.id);
+      editBtn.textContent = "Edit";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.className = "btn btn-sm btn-danger";
+      cancelBtn.textContent = "Cancel";
+
+      cancelBtn.addEventListener("click", () => {
+        cancelBooking(docSnap.id);
+      });
+
+      actions.append(editBtn, cancelBtn);
+
+      card.append(
+        title,
+        createDetail("Date", b.bookingDate),
+        createDetail("Time", b.timeSlot),
+        createDetail("Vehicle", b.vehicleType),
+        createDetail("Payment", b.paymentMethod)
+      );
+
+      if (b.paymentMode === "Demo") {
+        card.append(
+          createDetail("Payment Mode", "Simulation - No real payment")
+        );
+      }
+
+      card.append(badge, actions);
+      userBookingsContainer.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Booking loading failed:", error);
+
+    if (auth.currentUser?.uid === uid) {
+      showBookingMessage("Unable to load bookings.");
+    }
+  }
+}
+
+async function cancelBooking(bookingId) {
+  const user = auth.currentUser;
+
+  if (!user) return;
+
+  if (!confirm("Are you sure you want to cancel this booking?")) {
     return;
   }
 
-  let html = "";
+  try {
+    const bookingRef = doc(db, "bookings", bookingId);
+    const snap = await getDoc(bookingRef);
 
-  snap.forEach(docSnap => {
-    const b = docSnap.data();
+    if (!snap.exists() || snap.data().userId !== user.uid) {
+      showToast("Unauthorized booking", "error");
+      return;
+    }
 
-    html += `
-      <div class="booking-item mb-3 p-3 rounded" style="border:1px solid #ddd; background:#f9f9f9;">
-        <h5 style="color:#3b7d3b;">${b.stationName}</h5>
-        
-        <p><strong>Date:</strong> ${b.bookingDate}</p>
-        <p><strong>Time:</strong> ${b.timeSlot}</p>
-        <p><strong>Vehicle:</strong> ${b.vehicleType}</p>
-        <p><strong>Payment:</strong> ${b.paymentMethod}</p>
+    await updateDoc(bookingRef, {
+      status: "cancelled"
+    });
 
-        <span class="badge ${b.status === "cancelled" ? "bg-danger" : b.status === "confirmed" ? "bg-warning" : "bg-success"}">
-          ${b.status.toUpperCase()}
-        </span>
+    showToast("Booking cancelled", "success");
 
-        <div class="mt-3 d-flex">
-          <a href="edit-booking.html?id=${docSnap.id}" 
-             class="btn btn-sm btn-outline-primary me-2">
-             Edit
-          </a>
+    await loadUserBookings(user.uid);
 
-          <button class="btn btn-sm btn-danger" 
-                  onclick="cancelBooking('${docSnap.id}')">
-            Cancel
-          </button>
-        </div>
-      </div>
-    `;
-  });
-
-  userBookingsContainer.innerHTML = html;
+  } catch (error) {
+    console.error("Cancellation failed:", error);
+    showToast("Unable to cancel booking", "error");
+  }
 }
 
-
-
-// CANCEL BOOKING FUNCTION
-window.cancelBooking = async function (bookingId) {
-  if (!confirm("Are you sure you want to cancel this booking?")) return;
-
-  await updateDoc(doc(db, "bookings", bookingId), {
-    status: "cancelled"
-  });
-
-  showToast("Booking Cancelled", "success");
-
-  setTimeout(() => {
-    location.reload();
-  }, 800);
-}
-
-
-
-// UPLOAD PROFILE PHOTO
 uploadPhotoBtn.addEventListener("click", async () => {
   const file = photoInput.files[0];
+
   if (!file) {
     showToast("Select a photo first", "error");
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    showToast("Select a JPG, PNG or WebP image", "error");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showToast("Photo must be smaller than 5 MB", "error");
     return;
   }
 
   const user = auth.currentUser;
   if (!user) return;
 
-  const storageRef = ref(storage, `profilePhotos/${user.uid}.jpg`);
-  await uploadBytes(storageRef, file);
+  uploadPhotoBtn.disabled = true;
 
-  const downloadURL = await getDownloadURL(storageRef);
-  await updateProfile(user, { photoURL: downloadURL });
+  try {
+    const storageRef = ref(
+      storage,
+      `profilePhotos/${user.uid}.jpg`
+    );
 
-  await updateDoc(doc(db, "users", user.uid), {
-    photoURL: downloadURL
-  });
+    await uploadBytes(storageRef, file, {
+      contentType: file.type
+    });
 
-  profilePhoto.src = downloadURL;
-  showToast("Profile photo updated!", "success");
+    const downloadURL = await getDownloadURL(storageRef);
+
+    await updateProfile(user, {
+      photoURL: downloadURL
+    });
+
+    await updateDoc(doc(db, "users", user.uid), {
+      photoURL: downloadURL
+    });
+
+    profilePhoto.src = downloadURL;
+
+    showToast("Profile photo updated!", "success");
+
+  } catch (error) {
+    console.error("Photo upload failed:", error);
+    showToast("Unable to upload photo", "error");
+
+  } finally {
+    uploadPhotoBtn.disabled = false;
+  }
 });
 
-
-
-// SAVE NAME CHANGE
 saveChangesBtn.addEventListener("click", async () => {
   const newName = editName.value.trim();
+
   if (!newName) {
     showToast("Name cannot be empty", "error");
     return;
@@ -175,45 +272,42 @@ saveChangesBtn.addEventListener("click", async () => {
   const user = auth.currentUser;
   if (!user) return;
 
-  await updateProfile(user, { displayName: newName });
-  await updateDoc(doc(db, "users", user.uid), { fullName: newName });
+  try {
+    await updateProfile(user, {
+      displayName: newName
+    });
 
-  userName.innerText = newName;
+    await updateDoc(doc(db, "users", user.uid), {
+      fullName: newName
+    });
 
-  showToast("Name updated", "success");
+    userName.textContent = newName;
+
+    showToast("Name updated", "success");
+
+  } catch (error) {
+    console.error("Profile update failed:", error);
+    showToast("Unable to update name", "error");
+  }
 });
 
-
-
-// LOGOUT
 logoutBtn.addEventListener("click", async () => {
-  await signOut(auth);
-  window.location.href = "login.html";
+  try {
+    await signOut(auth);
+    window.location.href = "login.html";
+
+  } catch (error) {
+    showToast("Unable to log out", "error");
+  }
 });
 
-
-
-// SIMPLE TOAST
 function showToast(message, type) {
   const toast = document.createElement("div");
+
   toast.className = `toast-message ${type}`;
-  toast.innerText = message;
+  toast.textContent = message;
+
   document.body.appendChild(toast);
 
   setTimeout(() => toast.remove(), 2000);
-}
-
-// CANCEL BOOKING FUNCTION (ONLY ONE VERSION)
-window.cancelBooking = async function (bookingId) {
-  if (!confirm("Are you sure you want to cancel this booking?")) return;
-
-  await updateDoc(doc(db, "bookings", bookingId), {
-    status: "cancelled"
-  });
-
-  showToast("Booking cancelled", "success");
-
-  setTimeout(() => {
-    location.reload();
-  }, 800);
 }

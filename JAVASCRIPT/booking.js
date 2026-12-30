@@ -1,5 +1,3 @@
-// JAVASCRIPT/booking.js
-
 import { auth, db } from "./firebase-init.js";
 
 import {
@@ -11,54 +9,55 @@ import {
   addDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-// FORM ELEMENT
 const form = document.getElementById("bookingForm");
+const submitBtn = form.querySelector('[type="submit"]');
 
-console.log("🔥 booking.js loaded");
-
-// CHECK LOGIN
 let currentUser = null;
+let submitting = false;
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, user => {
   currentUser = user;
-  console.log("🔥 Auth state changed:", user);
 });
 
-// BOOKING SUBMIT
-form.addEventListener("submit", async (event) => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
 
-  console.log("🔥 FORM SUBMIT TRIGGERED");
+  if (submitting) return;
 
   if (!currentUser) {
     showToast("Please log in to book a slot!", "error");
-    console.log("❌ User not logged in");
     return;
   }
 
-  const stationName = document.getElementById("stationName").value;
+  const stationName = document.getElementById("stationName").value.trim();
   const vehicleType = document.getElementById("vehicleType").value;
   const bookingDate = document.getElementById("bookingDate").value;
   const timeSlot = document.getElementById("timeSlot").value;
   const paymentMethod = document.getElementById("paymentMethod").value;
 
-  // Log field values
-  console.log("📌 Data:", {
-    stationName,
-    vehicleType,
-    bookingDate,
-    timeSlot,
-    paymentMethod
-  });
-
-  if (!stationName || !vehicleType || !bookingDate || !timeSlot || !paymentMethod) {
+  if (!stationName || !vehicleType || !bookingDate ||
+      !timeSlot || !paymentMethod) {
     showToast("All fields are required", "error");
-    console.log("❌ Missing fields");
     return;
   }
 
+  const today = new Date();
+
+  const selectedDate = new Date(bookingDate + "T00:00:00");
+
+  today.setHours(0, 0, 0, 0);
+
+  if (Number.isNaN(selectedDate.getTime()) ||
+      selectedDate < today) {
+    showToast("Please select a valid booking date.", "error");
+    return;
+  }
+
+  submitting = true;
+
+  if (submitBtn) submitBtn.disabled = true;
+
   try {
-    // SAVE IN FIRESTORE
     await addDoc(collection(db, "bookings"), {
       userId: currentUser.uid,
       stationName,
@@ -66,30 +65,35 @@ form.addEventListener("submit", async (event) => {
       bookingDate,
       timeSlot,
       paymentMethod,
+      bookingMode: "Demo",
+      paymentStatus: "Pending",
       status: "confirmed",
       createdAt: new Date()
     });
 
-    console.log("✅ Booking saved to Firestore");
-
-    showToast("Booking Successful!", "success");
+    showToast("Demo booking successful!", "success");
 
     setTimeout(() => {
       window.location.href = "profile.html";
     }, 1000);
 
   } catch (error) {
-    console.error("🔥 Firestore Error:", error);
+    console.error("Booking failed:", error);
+
     showToast("Error saving booking!", "error");
+
+    submitting = false;
+
+    if (submitBtn) submitBtn.disabled = false;
   }
 });
 
-
-// SIMPLE TOAST
 function showToast(message, type) {
   const toast = document.createElement("div");
+
   toast.className = `toast-message ${type}`;
-  toast.innerText = message;
+  toast.textContent = message;
+
   document.body.appendChild(toast);
 
   setTimeout(() => toast.remove(), 2000);

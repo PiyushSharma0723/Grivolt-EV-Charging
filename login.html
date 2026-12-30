@@ -83,12 +83,16 @@
 <!-- Login Header -->
 <section class="page-header text-center">
   <h2>Login to <span class="highlight">Grivolt</span></h2>
-  <p>Access your dashboard and manage your EV charging sessions.</p>
+  <p>Access your dashboard and manage simulated EV charging sessions.</p>
+<p class="small text-secondary">
+  Grivolt is an independent educational portfolio project.
+  Please use a test account and do not reuse your personal passwords.
+</p>
 </section>
 
 <!-- Login Form -->
 <div class="login-container d-flex justify-content-center align-items-center">
-  <form id="loginForm" class="card shadow p-4 rounded" style="max-width: 400px; width: 100%;" novalidate>
+  <form id="loginForm" method="post" class="card shadow p-4 rounded" style="max-width: 400px; width: 100%;" novalidate></form>
     <h3 class="text-center mb-4" style="color: #3b7d3b;">Login</h3>
 
     <div class="mb-3">
@@ -125,7 +129,7 @@ form.addEventListener("submit", async (e) => {
   [...form.elements].forEach(el => el.classList.remove("is-invalid"));
 
   const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value.trim();
+  const password = document.getElementById("password").value;
 
   let valid = true;
 

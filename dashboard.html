@@ -171,12 +171,24 @@ function renderDashboard(){
   bookings.forEach(b=>{
     const div = document.createElement("div");
     div.className = "booking-item";
-    div.innerHTML = `
-      <div class="booking-title">${b.stationName}</div>
-      <div class="small-muted">${b.date} • ${b.time}</div>
-      <div class="small-muted">${b.vehicleType} — ${b.paymentMethod}</div>
-      <div class="small-muted">ID: ${b.id}</div>
-    `;
+    const title = document.createElement("div");
+title.className = "booking-title";
+title.textContent = b.stationName;
+
+const dateTime = document.createElement("div");
+dateTime.className = "small-muted";
+dateTime.textContent = `${b.date} • ${b.time}`;
+
+const details = document.createElement("div");
+details.className = "small-muted";
+details.textContent = `${b.vehicleType} — ${b.paymentMethod}`;
+
+const bookingId = document.createElement("div");
+bookingId.className = "small-muted";
+bookingId.textContent = `ID: ${b.id}`;
+
+div.append(title, dateTime, details, bookingId);
+
 
     if(b.status === "Upcoming"){
       const done = document.createElement("button");

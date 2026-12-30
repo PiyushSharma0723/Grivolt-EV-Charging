@@ -83,12 +83,17 @@
 <!-- Signup Header -->
 <section class="page-header text-center">
   <h2>Create Your Account with <span class="highlight">Grivolt</span></h2>
-  <p>Join our network and manage your EV charging experience seamlessly.</p>
+  <p>Create a demo account and explore the EV charging platform.</p>
+<p class="small text-secondary">
+  Grivolt is an independent educational portfolio project.
+  Use a test email and a unique password.
+  Do not provide sensitive personal information.
+</p>
 </section>
 
 <!-- Signup Form -->
 <div class="login-container d-flex justify-content-center align-items-center">
-  <form id="signupForm" class="card shadow p-4 rounded" style="max-width: 450px; width:200%;" novalidate>
+  <form id="signupForm" method="post" class="card shadow p-4 rounded" style="max-width: 450px; width:200%;" novalidate></form>
     <h3 class="text-center mb-4" style="color: #3b7d3b;">Sign Up</h3>
 
     <div class="mb-3">
@@ -139,8 +144,8 @@ form.addEventListener("submit", async (e) => {
 
   const fullName = document.getElementById("fullName").value.trim();
   const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value.trim();
-  const confirmPassword = document.getElementById("confirmPassword").value.trim();
+  const password = document.getElementById("password").value;
+const confirmPassword = document.getElementById("confirmPassword").value;
 
   let valid = true;
 

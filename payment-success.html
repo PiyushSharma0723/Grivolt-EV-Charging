@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Payment Success - Grivolt</title>
+<title>Demo Payment Success - Grivolt</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
 
@@ -12,7 +12,7 @@
     background: #f6fff8;
     font-family: Arial, sans-serif;
     text-align: center;
-    padding-top: 60px;
+    padding: 60px 15px;
   }
   .success-box {
     max-width: 500px;
@@ -40,34 +40,54 @@
 <body>
 
 <div class="success-box">
-  <div class="success-icon">✔</div>
-  <h1 class="fw-bold mt-3" style="color:#2ecc71;">Payment Successful</h1>
+  <div class="success-icon">&#10004;</div>
 
-  <p class="txn mt-3" id="details"></p>
+  <h1 class="fw-bold mt-3" style="color:#2ecc71;">
+    Demo Payment Successful
+  </h1>
 
-  <a href="dashboard.html" class="btn btn-success fw-bold mt-4 w-100">Go to Dashboard</a>
+  <div class="alert alert-info mt-3">
+    This is a portfolio demonstration.
+    No real money has been charged.
+  </div>
 
-  <p class="redirect" id="redirectText">Redirecting in <span id="sec">6</span>s...</p>
+  <div class="txn mt-3">
+    <div><b>Station:</b> <span id="station"></span></div>
+    <div><b>Simulated Amount:</b> <span id="amount"></span></div>
+    <div><b>Demo Transaction ID:</b> <span id="txn"></span></div>
+  </div>
+
+  <a href="dashboard.html"
+     class="btn btn-success fw-bold mt-4 w-100">
+    Go to Dashboard
+  </a>
+
+  <p class="redirect">
+    Redirecting in <span id="sec">6</span>s...
+  </p>
 </div>
 
 <script>
   const params = new URLSearchParams(window.location.search);
+
   const station = params.get("station") || "EV Station";
   const amount = params.get("amount") || "0";
   const txn = params.get("txn") || "N/A";
 
-  document.getElementById("details").innerHTML = `
-    <b>Station:</b> ${station} <br>
-    <b>Amount Paid:</b> ₹${amount} <br>
-    <b>Transaction ID:</b> ${txn}
-  `;
+  document.getElementById("station").textContent = station;
+  document.getElementById("amount").textContent = "\u20B9" + amount;
+  document.getElementById("txn").textContent = txn;
 
-  // Auto redirect
   let t = 6;
-  setInterval(() => {
+
+  const timer = setInterval(() => {
     t--;
     document.getElementById("sec").textContent = t;
-    if (t === 0) window.location.href = "dashboard.html";
+
+    if (t <= 0) {
+      clearInterval(timer);
+      window.location.href = "dashboard.html";
+    }
   }, 1000);
 </script>
 

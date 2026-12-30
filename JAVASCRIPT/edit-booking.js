@@ -10,7 +10,6 @@ import {
   updateDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-
 const form = document.getElementById("editBookingForm");
 
 const stationNameEl = document.getElementById("stationName");
@@ -22,7 +21,6 @@ const paymentEl = document.getElementById("paymentMethod");
 const urlParams = new URLSearchParams(window.location.search);
 const bookingId = urlParams.get("id");
 
-
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
     alert("Login required");
@@ -30,45 +28,80 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
-  // Load booking
-  const bookingRef = doc(db, "bookings", bookingId);
-  const snap = await getDoc(bookingRef);
-
-  if (!snap.exists()) {
-    alert("Booking not found");
+  if (!bookingId || bookingId.includes("/")) {
+    alert("Invalid booking ID");
+    window.location.href = "profile.html";
     return;
   }
 
-  const data = snap.data();
+  try {
+    const bookingRef = doc(db, "bookings", bookingId);
+    const snap = await getDoc(bookingRef);
 
-  // Fill station options
-  stationNameEl.innerHTML = `
-    <option>${data.stationName}</option>
-    <option>Delhi Central</option>
-    <option>Mumbai Bandra</option>
-    <option>Bangalore MG Road</option>
-    <option>Chennai Marina</option>
-  `;
+    if (!snap.exists()) {
+      alert("Booking not found");
+      return;
+    }
 
-  // Fill existing values
-  vehicleTypeEl.value = data.vehicleType;
-  dateEl.value = data.bookingDate;
-  timeEl.value = data.timeSlot;
-  paymentEl.value = data.paymentMethod;
+    const data = snap.data();
 
-  // Handle submit
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+    if (data.userId !== user.uid) {
+      alert("Unauthorized booking");
+      window.location.href = "profile.html";
+      return;
+    }
 
-    await updateDoc(bookingRef, {
-      stationName: stationNameEl.value,
-      vehicleType: vehicleTypeEl.value,
-      bookingDate: dateEl.value,
-      timeSlot: timeEl.value,
-      paymentMethod: paymentEl.value
+    const stations = [
+      data.stationName,
+      "Delhi Central",
+      "Mumbai Bandra",
+      "Bangalore MG Road",
+      "Chennai Marina"
+    ];
+
+    stationNameEl.replaceChildren();
+
+    [...new Set(stations)].forEach(station => {
+      const option = document.createElement("option");
+      option.value = station;
+      option.textContent = station;
+      stationNameEl.appendChild(option);
     });
 
-    alert("Booking updated!");
-    window.location.href = "profile.html";
-  });
+    stationNameEl.value = data.stationName;
+    vehicleTypeEl.value = data.vehicleType;
+    dateEl.value = data.bookingDate;
+    timeEl.value = data.timeSlot;
+    paymentEl.value = data.paymentMethod;
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+
+      if (auth.currentUser?.uid !== user.uid) {
+        alert("Please log in again");
+        return;
+      }
+
+      try {
+        await updateDoc(bookingRef, {
+          stationName: stationNameEl.value,
+          vehicleType: vehicleTypeEl.value,
+          bookingDate: dateEl.value,
+          timeSlot: timeEl.value,
+          paymentMethod: paymentEl.value
+        });
+
+        alert("Booking updated!");
+        window.location.href = "profile.html";
+
+      } catch (error) {
+        console.error("Booking update failed:", error);
+        alert("Unable to update booking.");
+      }
+    };
+
+  } catch (error) {
+    console.error("Booking loading failed:", error);
+    alert("Unable to load booking.");
+  }
 });
