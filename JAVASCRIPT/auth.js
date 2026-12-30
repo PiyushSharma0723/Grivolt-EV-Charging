@@ -47,3 +47,4 @@ export async function loginUser(email, password) {
     return { success: false, error: error.message };
   }
 }
+
