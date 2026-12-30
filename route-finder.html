@@ -84,7 +84,7 @@
       <div class="topbar">
         <div>
           <h1>Grivolt — Rajasthan Route Finder</h1>
-          <div class="small">Plan EV journeys with real stations on the route.</div>
+          <div class="small">Plan EV journeys using demonstration station data.</div>
         </div>
         <div class="toggle">
           <label class="small">Theme</label>
@@ -96,6 +96,15 @@
       </div>
 
       <!-- Inputs -->
+
+      <div style="padding:10px; margin:10px 0; border:1px solid var(--accent); border-radius:8px; font-size:13px;">
+  <strong>Demo Notice:</strong> Station locations, prices and
+  availability are illustrative and unverified.
+  Bookings are simulated. Grivolt is an independent
+  portfolio project and is not affiliated with the
+  listed charging providers.
+</div>
+
       <label for="sourceInput">Source (City / Colony in Rajasthan)</label>
       <input id="sourceInput" list="sourceSuggestions" type="text" placeholder="Eg: Mansarovar, Jaipur" autocomplete="off">
       <datalist id="sourceSuggestions"></datalist>
@@ -557,10 +566,25 @@ div.append(routeTitle, usage);
     map.fitBounds(poly.getBounds(), {padding:[40,40]});
 
     // start / end markers
-    L.circleMarker([s.lat, s.lon], {radius:7, fillColor:'#3b82f6', color:'#fff', weight:2}).addTo(routeLayer)
-      .bindPopup('Source: '+(s.display_name || srcText));
-    L.circleMarker([d.lat, d.lon], {radius:7, fillColor:'#3b82f6', color:'#fff', weight:2}).addTo(routeLayer)
-      .bindPopup('Destination: '+(d.display_name || dstText));
+   const sourcePopup = document.createElement("div");
+sourcePopup.textContent = "Source: " + (s.display_name || srcText);
+
+const destinationPopup = document.createElement("div");
+destinationPopup.textContent = "Destination: " + (d.display_name || dstText);
+
+L.circleMarker([s.lat, s.lon], {
+  radius: 7,
+  fillColor: "#3b82f6",
+  color: "#fff",
+  weight: 2
+}).addTo(routeLayer).bindPopup(sourcePopup);
+
+L.circleMarker([d.lat, d.lon], {
+  radius: 7,
+  fillColor: "#3b82f6",
+  color: "#fff",
+  weight: 2
+}).addTo(routeLayer).bindPopup(destinationPopup);
 
     // Save route
     saveRoute(srcText, dstText);
